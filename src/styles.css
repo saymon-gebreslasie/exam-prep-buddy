@@ -112,3 +112,8 @@ main{padding-bottom:72px}.foot2{padding-bottom:96px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .passage{background:var(--card);border-left:5px solid var(--gold);border-radius:6px 16px 6px 16px;padding:18px 20px;margin:0 0 24px;max-height:340px;overflow:auto}
 .passage h4{margin:0 0 8px;font:800 1rem var(--hd)}.passage p{margin:0 0 10px;font-size:.98rem;line-height:1.65}
+.logo{color:var(--no);flex:none;display:block}
+.brand .logo{transition:transform .25s}.brand:hover .logo{transform:rotate(-6deg) scale(1.06)}
+.sheet{position:relative}.stamp{position:absolute;top:22px;right:24px}.sheet .tiny{padding-right:44px}
+.foot2{display:flex;align-items:center;gap:10px}
+.aboutlogo{display:flex;align-items:center;gap:16px}.aboutlogo h2{margin:0}

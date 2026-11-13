@@ -15,6 +15,12 @@ const L = ['A', 'B', 'C', 'D']
 const NAV = [['home', 'Home'], ['subjects', 'Subjects'], ['progress', 'Progress'], ['help', 'Help']]
 const DEMO = bank.questions[0]
 
+const Logo = ({ size = 32, className = '' }) => (
+  <svg className={'logo ' + className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M8 3H2v15h7c1.7 0 3 1.3 3 3V7c0-2.2-1.8-4-4-4Z" /><path d="m16 12 2 2 4-4" /><path d="M22 6V3h-6c-2.2 0-4 1.8-4 4v14c0-1.7 1.3-3 3-3h7v-2.3" />
+  </svg>
+)
+
 const Passage = ({ text }) => <div className="passage">{text.split('\n\n').map((p, i) => (i ? <p key={i}>{p}</p> : <h4 key={i}>{p}</h4>))}</div>
 
 export default function App() {
@@ -61,6 +67,7 @@ export default function App() {
           </div>
         </div>
         <div className="sheet">
+          <Logo size={30} className="stamp" />
           <p className="tiny">Try one now: {sub(DEMO.subject).name}, {top(DEMO.subject, DEMO.topic).name}</p>
           <h2>{DEMO.question}</h2>
           <div className="opts">
@@ -208,7 +215,7 @@ export default function App() {
 
   const help = (
     <section className="wrap page help">
-      <h2>About and help</h2>
+      <div className="aboutlogo"><Logo size={64} /><h2>About and help</h2></div>
       {[['Purpose', 'Exam Prep Buddy is a free practice site for Ethiopian Grade 12 students. Version 1 covers Mathematics, Physics and English.'],
         ['How to use it', 'Choose a subject, pick a topic and answer the questions one at a time. Submit to see your score, then read the explanation for every question. Your progress is saved on this device.'],
         ['Where the questions come from', 'Every question is written and checked by hand, with its source recorded against the Grade 12 syllabus.'],
@@ -221,14 +228,13 @@ export default function App() {
     <>
       <header className="top">
         <div className="wrap bar">
-          <button className="brand" onClick={() => go('home')}><span className="mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" /></svg></span>Exam Prep Buddy</button>
+          <button className="brand" onClick={() => go('home')}><Logo size={36} />Exam Prep Buddy</button>
           <nav>{tabs()}</nav>
         </div>
         <div className="flag"><i /><i /><i /></div>
       </header>
       <main>{view === 'home' && home}{view === 'subjects' && subjects}{view === 'quiz' && run && quiz}{view === 'results' && res && results}{view === 'progress' && progress}{view === 'help' && help}</main>
-      <footer className="wrap foot2">Free practice for Ethiopian Grade 12 students.</footer>
+      <footer className="wrap foot2"><Logo size={24} /><span>Exam Prep Buddy. Free practice for Ethiopian Grade 12 students.</span></footer>
       <nav className="dock">{tabs()}</nav>
     </>
   )
