@@ -1,3 +1,30 @@
-# Web App
+# Exam Prep Buddy
 
-Work in progress. Progress is tracked with git commits.
+A free, mobile-friendly practice website for Ethiopian Grade 12 students. Version 1 covers Mathematics, Physics and English.
+
+## Features
+- Subject and topic selection, with difficulty and question counts
+- Question bank loaded from JSON (`src/data/bank.json`)
+- One question at a time, question grid, automatic scoring
+- Results page with an explanation for every question
+- Progress dashboard saved in the browser (localStorage)
+- Optional 15 minute timed mode
+- Works on Android phones and laptops
+
+## Run it
+```
+npm install
+npm run dev
+```
+
+## Adding questions
+Add objects to `questions` in `src/data/bank.json`:
+```
+{ "id": "math-func-004", "subject": "math", "topic": "functions",
+  "question": "...", "options": ["a", "b", "c", "d"], "correctIndex": 1,
+  "explanation": "...", "difficulty": "easy", "source": "Grade 12 textbook, Unit 2" }
+```
+Subject ids: `math`, `physics`, `english`. Topic ids are listed under `subjects`.
+
+## Tech
+React, Vite, plain CSS, Google Fonts (Bricolage Grotesque, Instrument Sans).
