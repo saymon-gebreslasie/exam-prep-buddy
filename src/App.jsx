@@ -15,6 +15,8 @@ const L = ['A', 'B', 'C', 'D']
 const NAV = [['home', 'Home'], ['subjects', 'Subjects'], ['progress', 'Progress'], ['help', 'Help']]
 const DEMO = bank.questions[0]
 
+const Passage = ({ text }) => <div className="passage">{text.split('\n\n').map((p, i) => (i ? <p key={i}>{p}</p> : <h4 key={i}>{p}</h4>))}</div>
+
 export default function App() {
   const [view, setView] = useState('home')
   const [sid, setSid] = useState(bank.subjects[0].id)
@@ -26,7 +28,7 @@ export default function App() {
   const go = v => { setView(v); window.scrollTo(0, 0) }
 
   const start = (s, t) => {
-    const qs = qsFor(s, t)
+    const qs = qsFor(s, t).map(q => { const o = q.options.map((_, i) => i).sort(() => Math.random() - 0.5); return { ...q, options: o.map(i => q.options[i]), correctIndex: o.indexOf(q.correctIndex) } })
     if (!qs.length) return
     setRun({ sid: s, tid: t, qs, ans: qs.map(() => null), i: 0, left: timed ? 900 : null })
     go('quiz')
@@ -59,7 +61,7 @@ export default function App() {
           </div>
         </div>
         <div className="sheet">
-          <p className="tiny">Try one now. Mathematics, Functions</p>
+          <p className="tiny">Try one now: {sub(DEMO.subject).name}, {top(DEMO.subject, DEMO.topic).name}</p>
           <h2>{DEMO.question}</h2>
           <div className="opts">
             {DEMO.options.map((o, k) => (
@@ -68,7 +70,7 @@ export default function App() {
               </button>))}
           </div>
           <p className="verdict" aria-live="polite">
-            {demo === null ? 'Tap an answer to see it marked.' : (demo === DEMO.correctIndex ? 'Correct. ' : 'Not quite. ') + DEMO.explanation + '.'}
+            {demo === null ? 'Tap an answer to see it marked.' : (demo === DEMO.correctIndex ? 'Correct. ' : 'Not quite. ') + DEMO.explanation}
             {demo !== null && <button className="link" onClick={() => setDemo(null)}> Try again</button>}
           </p>
         </div>
@@ -120,7 +122,7 @@ export default function App() {
       </div>
       <div className="qlayout">
         <div>
-          <h2 className="q">{q.question}</h2>
+          {q.passage && <Passage text={q.passage} />}<h2 className="q">{q.question}</h2>
           <div className="opts">{q.options.map((o, k) => (
             <button key={k} className={'opt' + (run.ans[run.i] === k ? ' sel' : '')} onClick={() => setRun({ ...run, ans: run.ans.map((a, j) => (j === run.i ? k : a)) })}><i>{L[k]}</i>{o}</button>))}</div>
           <div className="nav2">
@@ -159,7 +161,7 @@ export default function App() {
       </div>
       <div>
         <p className="crumb">Answer review: question {res.k + 1} of {res.qs.length}</p>
-        <h2 className="q">{rq.question}</h2>
+        {rq.passage && <Passage text={rq.passage} />}<h2 className="q">{rq.question}</h2>
         <div className="opts">{rq.options.map((o, k) => (
           <div key={k} className={'opt ' + (k === rq.correctIndex ? 'good' : k === res.ans[res.k] ? 'bad' : '')}>
             <i>{L[k]}</i>{o}<em>{k === rq.correctIndex ? 'Correct answer' : k === res.ans[res.k] ? 'Your answer' : ''}</em></div>))}</div>
