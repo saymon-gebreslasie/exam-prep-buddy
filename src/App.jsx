@@ -1,0 +1,233 @@
+import { useState, useEffect } from 'react'
+import bank from './data/bank.json'
+
+const KEY = 'epb-history-v1'
+const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || [] } catch { return [] } }
+const write = h => { try { localStorage.setItem(KEY, JSON.stringify(h)) } catch {} }
+const sub = id => bank.subjects.find(s => s.id === id)
+const top = (s, t) => sub(s).topics.find(x => x.id === t) || { name: t }
+const qsFor = (s, t) => bank.questions.filter(q => q.subject === s && q.topic === t)
+const total = (s, t) => bank.questions.filter(q => q.subject === s && (!t || q.topic === t)).length
+const mmss = n => String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0')
+const pct = h => Math.round((h.score / h.total) * 100)
+const avg = a => (a.length ? Math.round(a.reduce((n, h) => n + pct(h), 0) / a.length) : null)
+const L = ['A', 'B', 'C', 'D']
+const NAV = [['home', 'Home'], ['subjects', 'Subjects'], ['progress', 'Progress'], ['help', 'Help']]
+const DEMO = bank.questions[0]
+
+export default function App() {
+  const [view, setView] = useState('home')
+  const [sid, setSid] = useState(bank.subjects[0].id)
+  const [timed, setTimed] = useState(false)
+  const [run, setRun] = useState(null)
+  const [res, setRes] = useState(null)
+  const [hist, setHist] = useState(read)
+  const [demo, setDemo] = useState(null)
+  const go = v => { setView(v); window.scrollTo(0, 0) }
+
+  const start = (s, t) => {
+    const qs = qsFor(s, t)
+    if (!qs.length) return
+    setRun({ sid: s, tid: t, qs, ans: qs.map(() => null), i: 0, left: timed ? 900 : null })
+    go('quiz')
+  }
+  const submit = r => {
+    const score = r.qs.reduce((n, q, k) => n + (r.ans[k] === q.correctIndex ? 1 : 0), 0)
+    const h = [...hist, { t: Date.now(), s: r.sid, tid: r.tid, score, total: r.qs.length }]
+    setHist(h); write(h); setRes({ ...r, score, k: 0 }); go('results')
+  }
+  const ticking = view === 'quiz' && run && run.left !== null
+  useEffect(() => {
+    if (!ticking) return
+    const id = setInterval(() => setRun(r => (r && r.left > 0 ? { ...r, left: r.left - 1 } : r)), 1000)
+    return () => clearInterval(id)
+  }, [ticking])
+  useEffect(() => { if (ticking && run.left === 0) submit(run) }, [run && run.left])
+
+  const cur = view === 'quiz' || view === 'results' ? 'subjects' : view
+  const tabs = cls => NAV.map(([v, l]) => <button key={v} className={cur === v ? 'on' : ''} onClick={() => go(v)}>{l}</button>)
+
+  const home = (
+    <>
+      <section className="hero wrap">
+        <div>
+          <h1>Practise smarter for your Grade 12 exams.</h1>
+          <p className="lede">Questions sorted by subject and topic, marked the moment you answer, with a clear explanation for every one. Made to work on your phone.</p>
+          <div className="row">
+            <button className="btn" onClick={() => go('subjects')}>Start Practising</button>
+            <button className="btn ghost" onClick={() => go('progress')}>See my progress</button>
+          </div>
+        </div>
+        <div className="sheet">
+          <p className="tiny">Try one now. Mathematics, Functions</p>
+          <h2>{DEMO.question}</h2>
+          <div className="opts">
+            {DEMO.options.map((o, k) => (
+              <button key={k} disabled={demo !== null} className={'opt' + (demo !== null ? (k === DEMO.correctIndex ? ' good' : k === demo ? ' bad' : '') : '')} onClick={() => setDemo(k)}>
+                <i>{L[k]}</i>{o}
+              </button>))}
+          </div>
+          <p className="verdict" aria-live="polite">
+            {demo === null ? 'Tap an answer to see it marked.' : (demo === DEMO.correctIndex ? 'Correct. ' : 'Not quite. ') + DEMO.explanation + '.'}
+            {demo !== null && <button className="link" onClick={() => setDemo(null)}> Try again</button>}
+          </p>
+        </div>
+      </section>
+      <section className="wrap subjects">
+        {bank.subjects.map(s => (
+          <button key={s.id} className="scard" onClick={() => { setSid(s.id); go('subjects') }}>
+            <span className="glyph">{s.glyph}</span>
+            <strong>{s.name}</strong>
+            <small>{s.topics.length} topics, {total(s.id)} questions</small>
+          </button>))}
+      </section>
+      <section className="wrap benefits">
+        {[['Instant marking', 'See your score the moment you submit.'], ['Clear explanations', 'Learn why each answer is right.'], ['Track your progress', 'Find the topics you need to practise.']].map(([t, d]) => (
+          <div key={t}><h3>{t}</h3><p>{d}</p></div>))}
+      </section>
+    </>
+  )
+
+  const s = sub(sid)
+  const subjects = (
+    <section className="wrap page">
+      <p className="crumb">Subjects / {s.name}</p>
+      <div className="head">
+        <h2>Choose a topic</h2>
+        <div className="pills">{bank.subjects.map(x => <button key={x.id} className={'pill' + (x.id === sid ? ' on' : '')} onClick={() => setSid(x.id)}>{x.name}</button>)}</div>
+      </div>
+      <label className="switch"><input type="checkbox" checked={timed} onChange={e => setTimed(e.target.checked)} /><i />Timed mode: exam simulation, 15 minutes</label>
+      <div className="topics">
+        {s.topics.map(t => { const n = total(s.id, t.id); return (
+          <div key={t.id} className="tcard">
+            <h3>{t.name}</h3>
+            <small>{n ? n + (n === 1 ? ' question' : ' questions') : 'Questions coming soon'}</small>
+            <div className="foot"><span className={'tag ' + t.level}>{t.level}</span>
+              <button className="btn sm" disabled={!n} onClick={() => start(s.id, t.id)}>Start</button></div>
+          </div>) })}
+      </div>
+    </section>
+  )
+
+  const q = run && run.qs[run.i]
+  const quiz = run && (
+    <section className="wrap page">
+      <div className="qtop">
+        <p className="crumb">{sub(run.sid).name} / {top(run.sid, run.tid).name}</p>
+        <span className="count">Question {run.i + 1} of {run.qs.length}</span>
+        <div className="meter"><i style={{ width: ((run.i + 1) / run.qs.length) * 100 + '%' }} /></div>
+        {run.left !== null && <span className={'timer' + (run.left < 60 ? ' low' : '')}>{mmss(run.left)}</span>}
+      </div>
+      <div className="qlayout">
+        <div>
+          <h2 className="q">{q.question}</h2>
+          <div className="opts">{q.options.map((o, k) => (
+            <button key={k} className={'opt' + (run.ans[run.i] === k ? ' sel' : '')} onClick={() => setRun({ ...run, ans: run.ans.map((a, j) => (j === run.i ? k : a)) })}><i>{L[k]}</i>{o}</button>))}</div>
+          <div className="nav2">
+            <button className="btn ghost" disabled={!run.i} onClick={() => setRun({ ...run, i: run.i - 1 })}>Previous</button>
+            {run.i < run.qs.length - 1
+              ? <button className="btn" onClick={() => setRun({ ...run, i: run.i + 1 })}>Next</button>
+              : <button className="btn gold" onClick={() => submit(run)}>Submit quiz</button>}
+          </div>
+        </div>
+        <aside className="side">
+          <b>Questions</b>
+          <div className="grid">{run.qs.map((_, k) => <button key={k} aria-label={'Question ' + (k + 1)} className={(k === run.i ? 'cur ' : '') + (run.ans[k] !== null ? 'done' : '')} onClick={() => setRun({ ...run, i: k })}>{k + 1}</button>)}</div>
+          <button className="btn gold wide" onClick={() => submit(run)}>Submit quiz</button>
+          <small>You can change answers before you submit.</small>
+        </aside>
+      </div>
+    </section>
+  )
+
+  const rq = res && res.qs[res.k]
+  const p = res ? Math.round((res.score / res.qs.length) * 100) : 0
+  const missed = res ? res.qs.map((x, k) => (res.ans[k] === x.correctIndex ? 0 : k + 1)).filter(Boolean) : []
+  const results = res && (
+    <section className="wrap page rlayout">
+      <div>
+        <div className="card center">
+          <div className="donut" style={{ '--p': p }}><div className="hole"><b>{res.score}/{res.qs.length}</b><small>{p}%</small></div></div>
+          <h2>{p >= 80 ? 'Excellent work' : p >= 50 ? 'Good work' : 'Keep going'}</h2>
+          <small>{top(res.sid, res.tid).name}, {sub(res.sid).name}</small>
+          <p><span className="ok">{res.score} correct</span> &nbsp; <span className="no">{res.qs.length - res.score} incorrect</span></p>
+        </div>
+        <div className="card"><h3>What to improve</h3>
+          <p>{missed.length ? `Study the explanation for question${missed.length > 1 ? 's' : ''} ${missed.join(', ')}, then practise this topic again.` : 'No mistakes this time. Try a harder topic or switch on timed mode.'}</p></div>
+        <button className="btn wide" onClick={() => setRes({ ...res, k: 0 })}>Review every question</button>
+        <button className="btn ghost wide" onClick={() => start(res.sid, res.tid)}>Try again</button>
+      </div>
+      <div>
+        <p className="crumb">Answer review: question {res.k + 1} of {res.qs.length}</p>
+        <h2 className="q">{rq.question}</h2>
+        <div className="opts">{rq.options.map((o, k) => (
+          <div key={k} className={'opt ' + (k === rq.correctIndex ? 'good' : k === res.ans[res.k] ? 'bad' : '')}>
+            <i>{L[k]}</i>{o}<em>{k === rq.correctIndex ? 'Correct answer' : k === res.ans[res.k] ? 'Your answer' : ''}</em></div>))}</div>
+        {res.ans[res.k] === null && <p className="no">You did not answer this question.</p>}
+        <div className="expl"><b>Explanation</b><p>{rq.explanation}</p></div>
+        <div className="nav2">
+          <button className="btn ghost" disabled={!res.k} onClick={() => setRes({ ...res, k: res.k - 1 })}>Previous</button>
+          <button className="btn" disabled={res.k === res.qs.length - 1} onClick={() => setRes({ ...res, k: res.k + 1 })}>Next</button>
+        </div>
+      </div>
+    </section>
+  )
+
+  const groups = {}
+  hist.forEach(h => { (groups[h.s + '|' + h.tid] = groups[h.s + '|' + h.tid] || []).push(h) })
+  const weak = Object.entries(groups).map(([k, a]) => ({ s: k.split('|')[0], t: k.split('|')[1], v: avg(a) })).filter(x => x.v < 70).sort((a, b) => a.v - b.v)
+  const progress = (
+    <section className="wrap page">
+      <h2>Your progress</h2>
+      <div className="stats">
+        {[[hist.length, 'Quizzes completed'], [hist.length ? avg(hist) + '%' : '–', 'Average score'], [hist.reduce((n, h) => n + h.total, 0), 'Questions answered'], [weak.length, 'Topics to improve']].map(([v, l]) => (
+          <div key={l} className="card"><b>{v}</b><small>{l}</small></div>))}
+      </div>
+      <div className="cols">
+        <div className="card">
+          <h3>Average score by subject</h3>
+          {bank.subjects.map(x => { const v = avg(hist.filter(h => h.s === x.id)); return (
+            <div key={x.id} className="rowm"><span>{x.name}</span><div className="meter"><i style={{ width: (v || 0) + '%' }} /></div><b>{v === null ? '–' : v + '%'}</b></div>) })}
+          <h3 className="gap">Recent quizzes</h3>
+          {hist.length ? hist.slice(-5).reverse().map(h => (
+            <div key={h.t} className="rowr"><span>{top(h.s, h.tid).name}</span><small>{sub(h.s).name}</small><b>{pct(h)}%</b></div>))
+            : <p className="mute">No quizzes yet. Finish one and it will appear here.</p>}
+        </div>
+        <div className="card">
+          <h3>Practise these more</h3>
+          {weak.length ? weak.map(w => (
+            <div key={w.s + w.t} className="rowm"><span>{top(w.s, w.t).name}</span><div className="meter warn"><i style={{ width: w.v + '%' }} /></div><b>{w.v}%</b></div>))
+            : <p className="mute">Nothing flagged yet. Topics scoring under 70% will appear here.</p>}
+          {weak[0] && <button className="btn wide" onClick={() => { setSid(weak[0].s); start(weak[0].s, weak[0].t) }}>Practise {top(weak[0].s, weak[0].t).name}</button>}
+        </div>
+      </div>
+    </section>
+  )
+
+  const help = (
+    <section className="wrap page help">
+      <h2>About and help</h2>
+      {[['Purpose', 'Exam Prep Buddy is a free practice site for Ethiopian Grade 12 students. Version 1 covers Mathematics, Physics and English.'],
+        ['How to use it', 'Choose a subject, pick a topic and answer the questions one at a time. Submit to see your score, then read the explanation for every question. Your progress is saved on this device.'],
+        ['Where the questions come from', 'Every question is written and checked by hand, with its source recorded against the Grade 12 syllabus.'],
+        ['Found a mistake?', 'Tell your teacher or the site owner the subject, topic and question number, and it will be fixed.']].map(([t, d]) => (
+        <div key={t} className="card"><h3>{t}</h3><p>{d}</p></div>))}
+    </section>
+  )
+
+  return (
+    <>
+      <header className="top">
+        <div className="wrap bar">
+          <button className="brand" onClick={() => go('home')}><span className="mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" /></svg></span>Exam Prep Buddy</button>
+          <nav>{tabs()}</nav>
+        </div>
+        <div className="flag"><i /><i /><i /></div>
+      </header>
+      <main>{view === 'home' && home}{view === 'subjects' && subjects}{view === 'quiz' && run && quiz}{view === 'results' && res && results}{view === 'progress' && progress}{view === 'help' && help}</main>
+      <footer className="wrap foot2">Free practice for Ethiopian Grade 12 students.</footer>
+      <nav className="dock">{tabs()}</nav>
+    </>
+  )
+}
