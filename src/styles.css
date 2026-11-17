@@ -24,7 +24,7 @@ small,.tiny{color:var(--mute);font-size:.85rem;font-weight:600}
 h1{font-size:clamp(2.6rem,6.2vw,4.9rem);line-height:1;font-weight:800;margin-bottom:22px}
 .lede{font-size:1.15rem;color:var(--mute);max-width:44ch;margin:0 0 30px}
 .row{display:flex;gap:12px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;justify-content:center;padding:14px 26px;border-radius:10px;background:var(--green);color:#fff;font-weight:700;min-height:48px;transition:filter .15s,transform .15s}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:14px 26px;border-radius:10px;background:var(--green);color:var(--paper);font-weight:700;min-height:48px;transition:filter .15s,transform .15s}
 .btn:hover:not(:disabled){filter:brightness(1.1)}.btn:active:not(:disabled){transform:scale(.98)}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 .btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
@@ -117,3 +117,8 @@ main{padding-bottom:72px}.foot2{padding-bottom:96px}
 .sheet{position:relative}.stamp{position:absolute;top:22px;right:24px}.sheet .tiny{padding-right:44px}
 .foot2{display:flex;align-items:center;gap:10px}
 .aboutlogo{display:flex;align-items:center;gap:16px}.aboutlogo h2{margin:0}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.blank-warning{animation:pop .2s ease-out}
+.grid .skip{box-shadow:inset 0 0 0 2px var(--gold);background:color-mix(in srgb,var(--gold) 22%,var(--card))}
+.grid .cur.skip{box-shadow:0 0 0 3px var(--gold),inset 0 0 0 2px var(--ink)}
+@media (prefers-reduced-motion:reduce){.blank-warning{animation:none}}

@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
+import { TriangleAlert, ArrowLeft, SkipForward } from 'lucide-react'
 import bank from './data/bank.json'
 
 const KEY = 'epb-history-v1'
@@ -21,6 +22,26 @@ const Logo = ({ size = 32, className = '' }) => (
   </svg>
 )
 
+const BlankWarning = ({ onStay, onSkip, stayRef }) => (
+  <div role="alert" className="blank-warning mb-6 flex flex-col gap-4 rounded-xl border-2 border-[var(--gold)] bg-[color-mix(in_srgb,var(--gold)_22%,var(--card))] p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex items-start gap-3">
+      <TriangleAlert aria-hidden="true" className="mt-0.5 size-6 shrink-0 text-[var(--ink)]" />
+      <div>
+        <p className="m-0 font-bold">You left this question blank.</p>
+        <p className="m-0 text-sm text-[var(--mute)]">Do you want to skip it or answer it now?</p>
+      </div>
+    </div>
+    <div className="flex flex-wrap gap-2">
+      <button ref={stayRef} onClick={onStay} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[var(--green)] px-4 font-bold text-[var(--paper)] transition hover:brightness-110">
+        <ArrowLeft aria-hidden="true" className="size-4" />Go Back &amp; Answer
+      </button>
+      <button onClick={onSkip} className="inline-flex min-h-11 items-center gap-2 rounded-lg border-2 border-[var(--ink)] px-4 font-bold text-[var(--ink)] transition hover:bg-[var(--ink)] hover:text-[var(--paper)]">
+        <SkipForward aria-hidden="true" className="size-4" />Skip Anyway
+      </button>
+    </div>
+  </div>
+)
+
 const Passage = ({ text }) => <div className="passage">{text.split('\n\n').map((p, i) => (i ? <p key={i}>{p}</p> : <h4 key={i}>{p}</h4>))}</div>
 
 export default function App() {
@@ -31,19 +52,40 @@ export default function App() {
   const [res, setRes] = useState(null)
   const [hist, setHist] = useState(read)
   const [demo, setDemo] = useState(null)
+  const [warn, setWarn] = useState(null) // index the student tried to move to, or null
+  const stayRef = useRef(null)
+  const optsRef = useRef(null)
   const go = v => { setView(v); window.scrollTo(0, 0) }
 
   const start = (s, t) => {
     const qs = qsFor(s, t).map(q => { const o = q.options.map((_, i) => i).sort(() => Math.random() - 0.5); return { ...q, options: o.map(i => q.options[i]), correctIndex: o.indexOf(q.correctIndex) } })
     if (!qs.length) return
-    setRun({ sid: s, tid: t, qs, ans: qs.map(() => null), i: 0, left: timed ? 900 : null })
+    setRun({ sid: s, tid: t, qs, ans: qs.map(() => null), i: 0, skipped: [], left: timed ? 900 : null })
+    setWarn(null)
     go('quiz')
   }
   const submit = r => {
     const score = r.qs.reduce((n, q, k) => n + (r.ans[k] === q.correctIndex ? 1 : 0), 0)
     const h = [...hist, { t: Date.now(), s: r.sid, tid: r.tid, score, total: r.qs.length }]
-    setHist(h); write(h); setRes({ ...r, score, k: 0 }); go('results')
+    setWarn(null); setHist(h); write(h); setRes({ ...r, score, k: 0 }); go('results')
   }
+  const pick = k => { setWarn(null); setRun(r => ({ ...r, ans: r.ans.map((a, j) => (j === r.i ? k : a)) })) }
+  const goTo = k => { setWarn(null); setRun(r => ({ ...r, i: k })) }
+  const tryGo = k => {
+    if (k === run.i) return
+    if (run.ans[run.i] === null && !run.skipped.includes(run.i)) setWarn(k)
+    else goTo(k)
+  }
+  const skipAnyway = () => { const to = warn; setWarn(null); setRun(r => ({ ...r, i: to, skipped: [...r.skipped, r.i] })) }
+  const stay = () => { setWarn(null); optsRef.current?.querySelector('button')?.focus() }
+  useEffect(() => { if (warn !== null) stayRef.current?.focus({ preventScroll: true }) }, [warn])
+  useEffect(() => {
+    if (warn === null) return
+    const onKey = e => { if (e.key === 'Escape') stay() }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [warn])
+
   const ticking = view === 'quiz' && run && run.left !== null
   useEffect(() => {
     if (!ticking) return
@@ -130,18 +172,19 @@ export default function App() {
       <div className="qlayout">
         <div>
           {q.passage && <Passage text={q.passage} />}<h2 className="q">{q.question}</h2>
-          <div className="opts">{q.options.map((o, k) => (
-            <button key={k} className={'opt' + (run.ans[run.i] === k ? ' sel' : '')} onClick={() => setRun({ ...run, ans: run.ans.map((a, j) => (j === run.i ? k : a)) })}><i>{L[k]}</i>{o}</button>))}</div>
+          <div className="opts" ref={optsRef}>{q.options.map((o, k) => (
+            <button key={k} className={'opt' + (run.ans[run.i] === k ? ' sel' : '')} onClick={() => pick(k)}><i>{L[k]}</i>{o}</button>))}</div>
+          {warn !== null && <BlankWarning stayRef={stayRef} onStay={stay} onSkip={skipAnyway} />}
           <div className="nav2">
-            <button className="btn ghost" disabled={!run.i} onClick={() => setRun({ ...run, i: run.i - 1 })}>Previous</button>
+            <button className="btn ghost" disabled={!run.i} onClick={() => goTo(run.i - 1)}>Previous</button>
             {run.i < run.qs.length - 1
-              ? <button className="btn" onClick={() => setRun({ ...run, i: run.i + 1 })}>Next</button>
+              ? <button className="btn" onClick={() => tryGo(run.i + 1)}>Next</button>
               : <button className="btn gold" onClick={() => submit(run)}>Submit quiz</button>}
           </div>
         </div>
         <aside className="side">
           <b>Questions</b>
-          <div className="grid">{run.qs.map((_, k) => <button key={k} aria-label={'Question ' + (k + 1)} className={(k === run.i ? 'cur ' : '') + (run.ans[k] !== null ? 'done' : '')} onClick={() => setRun({ ...run, i: k })}>{k + 1}</button>)}</div>
+          <div className="grid">{run.qs.map((_, k) => <button key={k} aria-label={'Question ' + (k + 1) + (run.skipped.includes(k) && run.ans[k] === null ? ', skipped' : '')} className={(k === run.i ? 'cur ' : '') + (run.ans[k] !== null ? 'done' : run.skipped.includes(k) ? 'skip' : '')} onClick={() => tryGo(k)}>{k + 1}</button>)}</div>
           <button className="btn gold wide" onClick={() => submit(run)}>Submit quiz</button>
           <small>You can change answers before you submit.</small>
         </aside>
