@@ -17,6 +17,11 @@ npm install
 npm run dev
 ```
 
+## Sign in (Supabase)
+1. Create a project at supabase.com and copy `.env.example` to `.env`, then fill in the project URL and anon key.
+2. Run `supabase/schema.sql` in the dashboard (SQL Editor) to create the `profiles` table and its sign-up trigger.
+3. Restart `npm run dev`. Run `npm run typecheck` to check the TypeScript files.
+
 ## Adding questions
 Add objects to `questions` in `src/data/bank.json`:
 ```

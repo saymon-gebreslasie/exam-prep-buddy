@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
-import { TriangleAlert, ArrowLeft, SkipForward } from 'lucide-react'
+import { TriangleAlert, ArrowLeft, SkipForward, LogIn, LogOut } from 'lucide-react'
+import AuthModal from './components/AuthModal'
+import { useAuth } from './auth/AuthContext'
 import bank from './data/bank.json'
 
 const KEY = 'epb-history-v1'
@@ -54,6 +56,8 @@ export default function App() {
   const [demo, setDemo] = useState(null)
   const [warn, setWarn] = useState(null) // index the student tried to move to, or null
   const stayRef = useRef(null)
+  const { user, loading: authLoading, signOut } = useAuth()
+  const [authOpen, setAuthOpen] = useState(false)
   const optsRef = useRef(null)
   const go = v => { setView(v); window.scrollTo(0, 0) }
 
@@ -272,13 +276,19 @@ export default function App() {
       <header className="top">
         <div className="wrap bar">
           <button className="brand" onClick={() => go('home')}><Logo size={36} />Exam Prep Buddy</button>
-          <nav>{tabs()}</nav>
+          <div className="flex items-center gap-2">
+            <nav>{tabs()}</nav>
+            {!authLoading && (user
+              ? <button className="inline-flex min-h-10 items-center gap-2 rounded-full border-2 border-[var(--ink)] px-4 text-sm font-bold text-[var(--ink)] transition hover:bg-[var(--ink)] hover:text-[var(--paper)]" onClick={signOut} title={user.email}><LogOut aria-hidden="true" className="size-4" />Sign out</button>
+              : <button className="inline-flex min-h-10 items-center gap-2 rounded-full border-2 border-[var(--ink)] px-4 text-sm font-bold text-[var(--ink)] transition hover:bg-[var(--ink)] hover:text-[var(--paper)]" onClick={() => setAuthOpen(true)}><LogIn aria-hidden="true" className="size-4" />Sign in</button>)}
+          </div>
         </div>
         <div className="flag"><i /><i /><i /></div>
       </header>
       <main>{view === 'home' && home}{view === 'subjects' && subjects}{view === 'quiz' && run && quiz}{view === 'results' && res && results}{view === 'progress' && progress}{view === 'help' && help}</main>
       <footer className="wrap foot2"><Logo size={24} /><span>Exam Prep Buddy. Free practice for Ethiopian Grade 12 students.</span></footer>
       <nav className="dock">{tabs()}</nav>
+      <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
     </>
   )
 }
