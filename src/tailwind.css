@@ -1,0 +1,3 @@
+/* Theme and utilities only. Preflight is left out so the existing styles in styles.css are not reset. */
+@import "tailwindcss/theme.css";
+@import "tailwindcss/utilities.css";
