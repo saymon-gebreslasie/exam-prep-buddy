@@ -17,10 +17,12 @@ npm install
 npm run dev
 ```
 
-## Sign in (Supabase)
-1. Create a project at supabase.com and copy `.env.example` to `.env`, then fill in the project URL and anon key.
-2. Run `supabase/schema.sql` in the dashboard (SQL Editor) to create the `profiles` table and its sign-up trigger.
-3. Restart `npm run dev`. Run `npm run typecheck` to check the TypeScript files.
+## Sign in and progress sync (Supabase)
+1. Copy `.env.example` to `.env` and fill in your project URL and publishable key. Never use a secret or service_role key in this app.
+2. In the Supabase dashboard, run `supabase/schema.sql`, then `supabase/security_and_progress.sql` (SQL Editor).
+3. Authentication > Providers > Email: turn off "Confirm email" and set the minimum password length to 8.
+4. On Vercel, add the same two variables under Settings > Environment Variables. `vercel.json` adds the security headers.
+5. Authentication > URL Configuration: set the Site URL to your live address.
 
 ## Adding questions
 Add objects to `questions` in `src/data/bank.json`:
