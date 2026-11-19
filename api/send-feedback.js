@@ -43,7 +43,7 @@ export default async function handler(req, res) {
   }
 
   const body = req.body && typeof req.body === 'object' ? req.body : {}
-  if (clean(body.website, 100)) return res.status(200).json({ ok: true }) // Hidden field that only bots fill in.
+  if (clean(body.hp, 100)) return res.status(200).json({ ok: true }) // Hidden field that only bots fill in.
 
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket?.remoteAddress || 'unknown'
   if (limited(ip)) return res.status(429).json({ error: 'Too many messages. Please try again later.' })
