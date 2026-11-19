@@ -2,11 +2,9 @@ import { useState, useEffect, useRef } from 'react'
 import { TriangleAlert, ArrowLeft, SkipForward, LogIn, LogOut } from 'lucide-react'
 import AuthModal from './components/AuthModal'
 import { useAuth } from './auth/AuthContext'
+import { loadLocal, saveLocal, fetchCloud, uploadCloud, uuid } from './lib/progress'
 import bank from './data/bank.json'
 
-const KEY = 'epb-history-v1'
-const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || [] } catch { return [] } }
-const write = h => { try { localStorage.setItem(KEY, JSON.stringify(h)) } catch {} }
 const sub = id => bank.subjects.find(s => s.id === id)
 const top = (s, t) => sub(s).topics.find(x => x.id === t) || { name: t }
 const qsFor = (s, t) => bank.questions.filter(q => q.subject === s && q.topic === t)
@@ -52,12 +50,54 @@ export default function App() {
   const [timed, setTimed] = useState(false)
   const [run, setRun] = useState(null)
   const [res, setRes] = useState(null)
-  const [hist, setHist] = useState(read)
+  const [local, setLocal] = useState(loadLocal)
+  const [cloud, setCloud] = useState([])
+  const [sync, setSync] = useState('idle')
   const [demo, setDemo] = useState(null)
   const [warn, setWarn] = useState(null) // index the student tried to move to, or null
   const stayRef = useRef(null)
   const { user, loading: authLoading, signOut } = useAuth()
   const [authOpen, setAuthOpen] = useState(false)
+
+  // Results come from the student's account when signed in, plus any not yet uploaded from this device.
+  // Results saved by a different account on a shared device stay hidden.
+  const uid = user ? user.id : null
+  const seen = new Set(cloud.map(e => e.id))
+  const hist = [...cloud, ...local.filter(e => (!e.uid || e.uid === uid) && !seen.has(e.id))].sort((x, y) => x.t - y.t)
+
+  useEffect(() => {
+    if (!uid) { setCloud([]); setSync('idle'); return }
+    let cancelled = false
+    const run = async () => {
+      setSync('syncing')
+      try {
+        const pending = loadLocal().filter(e => !e.uid || e.uid === uid).map(e => ({ ...e, uid }))
+        await uploadCloud(uid, pending)
+        const done = new Set(pending.map(e => e.id))
+        saveLocal(loadLocal().filter(e => !done.has(e.id)))
+        const rows = await fetchCloud(uid)
+        if (!cancelled) { setLocal(loadLocal()); setCloud(rows); setSync('idle') }
+      } catch { if (!cancelled) setSync('error') }
+    }
+    run()
+    window.addEventListener('online', run)
+    return () => { cancelled = true; window.removeEventListener('online', run) }
+  }, [uid])
+
+  const saveEntry = entry => {
+    const next = [...loadLocal(), entry]
+    saveLocal(next); setLocal(next)
+    if (!uid) return
+    setSync('syncing')
+    uploadCloud(uid, [entry])
+      .then(() => {
+        saveLocal(loadLocal().filter(e => e.id !== entry.id))
+        setLocal(l => l.filter(e => e.id !== entry.id))
+        setCloud(c => [...c, entry])
+        setSync('idle')
+      })
+      .catch(() => setSync('error'))
+  }
   const optsRef = useRef(null)
   const go = v => { setView(v); window.scrollTo(0, 0) }
 
@@ -70,8 +110,8 @@ export default function App() {
   }
   const submit = r => {
     const score = r.qs.reduce((n, q, k) => n + (r.ans[k] === q.correctIndex ? 1 : 0), 0)
-    const h = [...hist, { t: Date.now(), s: r.sid, tid: r.tid, score, total: r.qs.length }]
-    setWarn(null); setHist(h); write(h); setRes({ ...r, score, k: 0 }); go('results')
+    saveEntry({ id: uuid(), t: Date.now(), s: r.sid, tid: r.tid, score, total: r.qs.length, uid })
+    setWarn(null); setRes({ ...r, score, k: 0 }); go('results')
   }
   const pick = k => { setWarn(null); setRun(r => ({ ...r, ans: r.ans.map((a, j) => (j === r.i ? k : a)) })) }
   const goTo = k => { setWarn(null); setRun(r => ({ ...r, i: k })) }
@@ -235,6 +275,7 @@ export default function App() {
   const progress = (
     <section className="wrap page">
       <h2>Your progress</h2>
+      <p className="sync-note">{!user ? 'Saved on this device only. Sign in to keep your progress safe.' : sync === 'error' ? 'Could not reach your account. Your results are saved on this device and will upload when you are back online.' : sync === 'syncing' ? 'Syncing your results...' : 'Saved to your account.'}</p>
       <div className="stats">
         {[[hist.length, 'Quizzes completed'], [hist.length ? avg(hist) + '%' : '–', 'Average score'], [hist.reduce((n, h) => n + h.total, 0), 'Questions answered'], [weak.length, 'Topics to improve']].map(([v, l]) => (
           <div key={l} className="card"><b>{v}</b><small>{l}</small></div>))}
@@ -246,7 +287,7 @@ export default function App() {
             <div key={x.id} className="rowm"><span>{x.name}</span><div className="meter"><i style={{ width: (v || 0) + '%' }} /></div><b>{v === null ? '–' : v + '%'}</b></div>) })}
           <h3 className="gap">Recent quizzes</h3>
           {hist.length ? hist.slice(-5).reverse().map(h => (
-            <div key={h.t} className="rowr"><span>{top(h.s, h.tid).name}</span><small>{sub(h.s).name}</small><b>{pct(h)}%</b></div>))
+            <div key={h.id} className="rowr"><span>{top(h.s, h.tid).name}</span><small>{sub(h.s).name}</small><b>{pct(h)}%</b></div>))
             : <p className="mute">No quizzes yet. Finish one and it will appear here.</p>}
         </div>
         <div className="card">

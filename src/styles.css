@@ -125,3 +125,4 @@ main{padding-bottom:72px}.foot2{padding-bottom:96px}
 input{font:inherit}
 .auth-panel{animation:pop .2s ease-out}
 @media (prefers-reduced-motion:reduce){.auth-panel{animation:none}}
+.sync-note{margin:-6px 0 0;color:var(--mute);font-weight:600;font-size:.9rem}
