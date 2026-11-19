@@ -24,6 +24,11 @@ npm run dev
 4. On Vercel, add the same two variables under Settings > Environment Variables. `vercel.json` adds the security headers.
 5. Authentication > URL Configuration: set the Site URL to your live address.
 
+## Admin dashboard (/admin)
+1. Run `supabase/admin.sql` in the SQL Editor (Step 1).
+2. Sign up on the live site with your admin email, then run Step 2 at the bottom of that file to make that account the admin.
+3. Open `/admin`. Anyone who is not an admin is sent to the home page, and the database refuses their requests as well.
+
 ## Feedback form (Resend)
 The Help page posts to `api/send-feedback.js`, a Vercel serverless function. In Vercel, under Settings > Environment Variables, add:
 - `RESEND_API_KEY`: a Resend key with Sending access (mark it Sensitive, do not prefix it with `VITE_`)
