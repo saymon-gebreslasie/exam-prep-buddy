@@ -13,7 +13,7 @@ export default function FeedbackForm({ prefillEmail = '' }) {
   const uid = useId()
   const [status, setStatus] = useState('idle') // idle | loading | success | error
   const [error, setError] = useState('')
-  const [form, setForm] = useState({ name: '', email: prefillEmail, category: CATEGORIES[0], where: '', message: '', website: '' })
+  const [form, setForm] = useState({ name: '', email: prefillEmail, category: CATEGORIES[0], where: '', message: '', hp: '' })
   const set = key => e => setForm(f => ({ ...f, [key]: e.target.value }))
 
   useEffect(() => {
@@ -33,7 +33,7 @@ export default function FeedbackForm({ prefillEmail = '' }) {
     try {
       const res = await fetch('/api/send-feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form) })
       if (res.ok) {
-        setForm(f => ({ ...f, where: '', message: '', website: '' }))
+        setForm(f => ({ ...f, where: '', message: '', hp: '' }))
         setStatus('success')
         return
       }
@@ -96,7 +96,7 @@ export default function FeedbackForm({ prefillEmail = '' }) {
 
           {/* Hidden field. Real students never see or fill it; bots often do. */}
           <div aria-hidden="true" className="absolute left-[-9999px] h-0 w-0 overflow-hidden opacity-0">
-            <label>Website<input type="text" name="website" tabIndex={-1} autoComplete="off" value={form.website} onChange={set('website')} /></label>
+            <label>Leave this field empty<input type="text" name="hp" tabIndex={-1} autoComplete="off" value={form.hp} onChange={set('hp')} /></label>
           </div>
 
           <div aria-live="polite">
