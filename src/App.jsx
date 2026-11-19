@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { TriangleAlert, ArrowLeft, SkipForward, LogIn, LogOut } from 'lucide-react'
 import AuthModal from './components/AuthModal'
+import FeedbackForm from './components/FeedbackForm'
 import { useAuth } from './auth/AuthContext'
 import { loadLocal, saveLocal, fetchCloud, uploadCloud, uuid } from './lib/progress'
 import bank from './data/bank.json'
@@ -307,8 +308,9 @@ export default function App() {
       {[['Purpose', 'Exam Prep Buddy is a free practice site for Ethiopian Grade 12 students. Version 1 covers Mathematics, Physics and English.'],
         ['How to use it', 'Choose a subject, pick a topic and answer the questions one at a time. Submit to see your score, then read the explanation for every question. Your progress is saved on this device.'],
         ['Where the questions come from', 'Every question is written and checked by hand, with its source recorded against the Grade 12 syllabus.'],
-        ['Found a mistake?', 'Tell your teacher or the site owner the subject, topic and question number, and it will be fixed.']].map(([t, d]) => (
+        ['Found a mistake?', 'Use the feedback form below. Include the subject, topic and question number so it can be fixed quickly.']].map(([t, d]) => (
         <div key={t} className="card"><h3>{t}</h3><p>{d}</p></div>))}
+      <FeedbackForm prefillEmail={user ? user.email : ''} />
     </section>
   )
 

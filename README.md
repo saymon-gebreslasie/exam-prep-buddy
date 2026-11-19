@@ -24,6 +24,14 @@ npm run dev
 4. On Vercel, add the same two variables under Settings > Environment Variables. `vercel.json` adds the security headers.
 5. Authentication > URL Configuration: set the Site URL to your live address.
 
+## Feedback form (Resend)
+The Help page posts to `api/send-feedback.js`, a Vercel serverless function. In Vercel, under Settings > Environment Variables, add:
+- `RESEND_API_KEY`: a Resend key with Sending access (mark it Sensitive, do not prefix it with `VITE_`)
+- `FEEDBACK_TO_EMAIL`: the inbox that receives feedback
+- `FEEDBACK_FROM_EMAIL` (optional): a sender on a domain you verified in Resend. Without it, `onboarding@resend.dev` is used, which only delivers to the email your Resend account was created with.
+
+Redeploy after changing variables. Locally, use `vercel dev` (the plain `npm run dev` server has no `/api`).
+
 ## Adding questions
 Add objects to `questions` in `src/data/bank.json`:
 ```
