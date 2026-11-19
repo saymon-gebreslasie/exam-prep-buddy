@@ -1,4 +1,5 @@
--- Run this once in the Supabase dashboard: SQL Editor > New query.
+-- Run this FIRST in the Supabase dashboard: SQL Editor > New query. Safe to run again.
+-- It creates the profiles table and the triggers that fill it when someone signs up.
 
 create table if not exists public.profiles (
   id          uuid primary key references auth.users (id) on delete cascade,
@@ -10,10 +11,12 @@ create table if not exists public.profiles (
 
 alter table public.profiles enable row level security;
 
+drop policy if exists "Users can read their own profile" on public.profiles;
 create policy "Users can read their own profile"
   on public.profiles for select
   using ((select auth.uid()) = id);
 
+drop policy if exists "Users can update their own profile" on public.profiles;
 create policy "Users can update their own profile"
   on public.profiles for update
   using ((select auth.uid()) = id)
