@@ -77,9 +77,9 @@ h2{font-size:clamp(1.8rem,4vw,2.7rem);font-weight:800;line-height:1.1}
 .q{font-size:clamp(1.4rem,3.4vw,2.1rem);line-height:1.2}
 .nav2{display:flex;justify-content:space-between;gap:12px}
 .side{border:2px solid var(--ink);border-radius:6px 22px 6px 22px;padding:20px;background:var(--card);display:grid;gap:14px;position:sticky;top:90px}
-.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.grid button{aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 2px var(--line);font-weight:700;font-size:.85rem}
-.grid .done{background:var(--green);color:#fff;box-shadow:none}.grid .cur{box-shadow:0 0 0 3px var(--gold),inset 0 0 0 2px var(--ink)}.grid .cur.done{box-shadow:0 0 0 3px var(--gold)}
+.qgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.qgrid button{aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 2px var(--line);font-weight:700;font-size:.85rem}
+.qgrid .done{background:var(--green);color:#fff;box-shadow:none}.qgrid .cur{box-shadow:0 0 0 3px var(--gold),inset 0 0 0 2px var(--ink)}.qgrid .cur.done{box-shadow:0 0 0 3px var(--gold)}
 .side .btn.wide{margin-top:0}
 .rlayout{display:grid;grid-template-columns:340px 1fr;gap:40px;align-items:start}
 .rlayout .card{margin-bottom:12px}.center{text-align:center}.center h2{font-size:1.8rem;margin-bottom:4px}
@@ -119,8 +119,8 @@ main{padding-bottom:72px}.foot2{padding-bottom:96px}
 .aboutlogo{display:flex;align-items:center;gap:16px}.aboutlogo h2{margin:0}
 @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .blank-warning{animation:pop .2s ease-out}
-.grid .skip{box-shadow:inset 0 0 0 2px var(--gold);background:color-mix(in srgb,var(--gold) 22%,var(--card))}
-.grid .cur.skip{box-shadow:0 0 0 3px var(--gold),inset 0 0 0 2px var(--ink)}
+.qgrid .skip{box-shadow:inset 0 0 0 2px var(--gold);background:color-mix(in srgb,var(--gold) 22%,var(--card))}
+.qgrid .cur.skip{box-shadow:0 0 0 3px var(--gold),inset 0 0 0 2px var(--ink)}
 @media (prefers-reduced-motion:reduce){.blank-warning{animation:none}}
 input,textarea,select{font:inherit}
 .auth-panel{animation:pop .2s ease-out}

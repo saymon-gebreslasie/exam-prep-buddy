@@ -1,7 +1,9 @@
 import { useState, useEffect, useRef } from 'react'
-import { TriangleAlert, ArrowLeft, SkipForward, LogIn, LogOut } from 'lucide-react'
+import { TriangleAlert, ArrowLeft, SkipForward } from 'lucide-react'
 import AuthModal from './components/AuthModal'
 import FeedbackForm from './components/FeedbackForm'
+import HeaderAccount from './components/HeaderAccount'
+import Logo from './components/Logo'
 import { useAuth } from './auth/AuthContext'
 import { loadLocal, saveLocal, fetchCloud, uploadCloud, uuid } from './lib/progress'
 import bank from './data/bank.json'
@@ -16,12 +18,6 @@ const avg = a => (a.length ? Math.round(a.reduce((n, h) => n + pct(h), 0) / a.le
 const L = ['A', 'B', 'C', 'D']
 const NAV = [['home', 'Home'], ['subjects', 'Subjects'], ['progress', 'Progress'], ['help', 'Help']]
 const DEMO = bank.questions[0]
-
-const Logo = ({ size = 32, className = '' }) => (
-  <svg className={'logo ' + className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M8 3H2v15h7c1.7 0 3 1.3 3 3V7c0-2.2-1.8-4-4-4Z" /><path d="m16 12 2 2 4-4" /><path d="M22 6V3h-6c-2.2 0-4 1.8-4 4v14c0-1.7 1.3-3 3-3h7v-2.3" />
-  </svg>
-)
 
 const BlankWarning = ({ onStay, onSkip, stayRef }) => (
   <div role="alert" className="blank-warning mb-6 flex flex-col gap-4 rounded-xl border-2 border-[var(--gold)] bg-[color-mix(in_srgb,var(--gold)_22%,var(--card))] p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -59,6 +55,8 @@ export default function App() {
   const stayRef = useRef(null)
   const { user, loading: authLoading, signOut } = useAuth()
   const [authOpen, setAuthOpen] = useState(false)
+  const [authTab, setAuthTab] = useState('signin')
+  const openAuth = tab => { setAuthTab(tab); setAuthOpen(true) }
 
   // Results come from the student's account when signed in, plus any not yet uploaded from this device.
   // Results saved by a different account on a shared device stay hidden.
@@ -229,7 +227,7 @@ export default function App() {
         </div>
         <aside className="side">
           <b>Questions</b>
-          <div className="grid">{run.qs.map((_, k) => <button key={k} aria-label={'Question ' + (k + 1) + (run.skipped.includes(k) && run.ans[k] === null ? ', skipped' : '')} className={(k === run.i ? 'cur ' : '') + (run.ans[k] !== null ? 'done' : run.skipped.includes(k) ? 'skip' : '')} onClick={() => tryGo(k)}>{k + 1}</button>)}</div>
+          <div className="qgrid">{run.qs.map((_, k) => <button key={k} aria-label={'Question ' + (k + 1) + (run.skipped.includes(k) && run.ans[k] === null ? ', skipped' : '')} className={(k === run.i ? 'cur ' : '') + (run.ans[k] !== null ? 'done' : run.skipped.includes(k) ? 'skip' : '')} onClick={() => tryGo(k)}>{k + 1}</button>)}</div>
           <button className="btn gold wide" onClick={() => submit(run)}>Submit quiz</button>
           <small>You can change answers before you submit.</small>
         </aside>
@@ -303,14 +301,18 @@ export default function App() {
   )
 
   const help = (
-    <section className="wrap page help">
+    <section className="wrap page">
       <div className="aboutlogo"><Logo size={64} /><h2>About and help</h2></div>
-      {[['Purpose', 'Exam Prep Buddy is a free practice site for Ethiopian Grade 12 students. Version 1 covers Mathematics, Physics and English.'],
-        ['How to use it', 'Choose a subject, pick a topic and answer the questions one at a time. Submit to see your score, then read the explanation for every question. Your progress is saved on this device.'],
+      <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+        <div className="grid gap-4">
+          {[['Purpose', 'Exam Prep Buddy is a free practice site for Ethiopian Grade 12 students. Version 1 covers Mathematics, Physics and English.'],
+        ['How to use it', 'Choose a subject, pick a topic and answer the questions one at a time. Submit to see your score, then read the explanation for every question. Your progress is saved on this device, and to your account when you are signed in.'],
         ['Where the questions come from', 'Every question is written and checked by hand, with its source recorded against the Grade 12 syllabus.'],
-        ['Found a mistake?', 'Use the feedback form below. Include the subject, topic and question number so it can be fixed quickly.']].map(([t, d]) => (
+        ['Found a mistake?', 'Use the feedback form. Include the subject, topic and question number so it can be fixed quickly.']].map(([t, d]) => (
         <div key={t} className="card"><h3>{t}</h3><p>{d}</p></div>))}
-      <FeedbackForm prefillEmail={user ? user.email : ''} />
+        </div>
+        <FeedbackForm prefillEmail={user ? user.email : ''} />
+      </div>
     </section>
   )
 
@@ -318,12 +320,10 @@ export default function App() {
     <>
       <header className="top">
         <div className="wrap bar">
-          <button className="brand" onClick={() => go('home')}><Logo size={36} />Exam Prep Buddy</button>
+          <button className="brand" onClick={() => go('home')}><Logo size={36} /><span className="max-[420px]:hidden">Exam Prep Buddy</span></button>
           <div className="flex items-center gap-2">
             <nav>{tabs()}</nav>
-            {!authLoading && (user
-              ? <button className="inline-flex min-h-10 items-center gap-2 rounded-full border-2 border-[var(--ink)] px-4 text-sm font-bold text-[var(--ink)] transition hover:bg-[var(--ink)] hover:text-[var(--paper)]" onClick={signOut} title={user.email}><LogOut aria-hidden="true" className="size-4" />Sign out</button>
-              : <button className="inline-flex min-h-10 items-center gap-2 rounded-full border-2 border-[var(--ink)] px-4 text-sm font-bold text-[var(--ink)] transition hover:bg-[var(--ink)] hover:text-[var(--paper)]" onClick={() => setAuthOpen(true)}><LogIn aria-hidden="true" className="size-4" />Sign in</button>)}
+            <HeaderAccount user={user} loading={authLoading} onSignIn={() => openAuth('signin')} onSignUp={() => openAuth('signup')} onSignOut={signOut} />
           </div>
         </div>
         <div className="flag"><i /><i /><i /></div>
@@ -331,7 +331,7 @@ export default function App() {
       <main>{view === 'home' && home}{view === 'subjects' && subjects}{view === 'quiz' && run && quiz}{view === 'results' && res && results}{view === 'progress' && progress}{view === 'help' && help}</main>
       <footer className="wrap foot2"><Logo size={24} /><span>Exam Prep Buddy. Free practice for Ethiopian Grade 12 students.</span></footer>
       <nav className="dock">{tabs()}</nav>
-      <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
+      <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} initialTab={authTab} />
     </>
   )
 }
