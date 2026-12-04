@@ -3,6 +3,7 @@ import { TriangleAlert, ArrowLeft, SkipForward } from 'lucide-react'
 import AuthModal from './components/AuthModal'
 import FeedbackForm from './components/FeedbackForm'
 import HeaderAccount from './components/HeaderAccount'
+import ProfileModal from './components/ProfileModal'
 import Logo from './components/Logo'
 import { useAuth } from './auth/AuthContext'
 import { loadLocal, saveLocal, fetchCloud, uploadCloud, uuid } from './lib/progress'
@@ -56,6 +57,7 @@ export default function App() {
   const { user, loading: authLoading, signOut } = useAuth()
   const [authOpen, setAuthOpen] = useState(false)
   const [authTab, setAuthTab] = useState('signin')
+  const [profileOpen, setProfileOpen] = useState(false)
   const openAuth = tab => { setAuthTab(tab); setAuthOpen(true) }
 
   // Results come from the student's account when signed in, plus any not yet uploaded from this device.
@@ -323,7 +325,7 @@ export default function App() {
           <button className="brand" onClick={() => go('home')}><Logo size={36} /><span className="max-[420px]:hidden">Exam Prep Buddy</span></button>
           <div className="flex items-center gap-2">
             <nav>{tabs()}</nav>
-            <HeaderAccount user={user} loading={authLoading} onSignIn={() => openAuth('signin')} onSignUp={() => openAuth('signup')} onSignOut={signOut} />
+            <HeaderAccount user={user} loading={authLoading} onSignIn={() => openAuth('signin')} onSignUp={() => openAuth('signup')} onSignOut={signOut} onOpenProfile={() => setProfileOpen(true)} />
           </div>
         </div>
         <div className="flag"><i /><i /><i /></div>
@@ -332,6 +334,7 @@ export default function App() {
       <footer className="wrap foot2"><Logo size={24} /><span>Exam Prep Buddy. Free practice for Ethiopian Grade 12 students.</span></footer>
       <nav className="dock">{tabs()}</nav>
       <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} initialTab={authTab} />
+      {user && <ProfileModal open={profileOpen} onClose={() => setProfileOpen(false)} user={user} stats={{ quizzes: hist.length, average: avg(hist) }} onViewProgress={() => { setProfileOpen(false); go('progress') }} onSignOut={() => { setProfileOpen(false); signOut() }} />}
     </>
   )
 }
