@@ -4,6 +4,7 @@ import AuthModal from './components/AuthModal'
 import FeedbackForm from './components/FeedbackForm'
 import HeaderAccount from './components/HeaderAccount'
 import ProfileModal from './components/ProfileModal'
+import ResourcesCard from './components/ResourcesCard'
 import Logo from './components/Logo'
 import { useAuth } from './auth/AuthContext'
 import { loadLocal, saveLocal, fetchCloud, uploadCloud, uuid } from './lib/progress'
@@ -241,6 +242,7 @@ export default function App() {
   const p = res ? Math.round((res.score / res.qs.length) * 100) : 0
   const missed = res ? res.qs.map((x, k) => (res.ans[k] === x.correctIndex ? 0 : k + 1)).filter(Boolean) : []
   const results = res && (
+    <>
     <section className="wrap page rlayout">
       <div>
         <div className="card center">
@@ -268,6 +270,8 @@ export default function App() {
         </div>
       </div>
     </section>
+  <div className="wrap pb-16"><ResourcesCard topicId={res.tid} topicName={top(res.sid, res.tid).name} /></div>
+    </>
   )
 
   const groups = {}

@@ -1,0 +1,122 @@
+{
+  "algebra": {
+    "notes": {
+      "file": "math-algebra-study-notes.pdf",
+      "pages": 3,
+      "kb": 180
+    },
+    "videos": []
+  },
+  "functions": {
+    "notes": {
+      "file": "math-functions-study-notes.pdf",
+      "pages": 3,
+      "kb": 191
+    },
+    "videos": []
+  },
+  "trig": {
+    "notes": {
+      "file": "math-trig-study-notes.pdf",
+      "pages": 3,
+      "kb": 181
+    },
+    "videos": []
+  },
+  "calculus": {
+    "notes": {
+      "file": "math-calculus-study-notes.pdf",
+      "pages": 3,
+      "kb": 179
+    },
+    "videos": []
+  },
+  "prob": {
+    "notes": {
+      "file": "math-prob-study-notes.pdf",
+      "pages": 3,
+      "kb": 190
+    },
+    "videos": []
+  },
+  "mechanics": {
+    "notes": {
+      "file": "physics-mechanics-study-notes.pdf",
+      "pages": 3,
+      "kb": 217
+    },
+    "videos": []
+  },
+  "energy": {
+    "notes": {
+      "file": "physics-energy-study-notes.pdf",
+      "pages": 3,
+      "kb": 179
+    },
+    "videos": []
+  },
+  "waves": {
+    "notes": {
+      "file": "physics-waves-study-notes.pdf",
+      "pages": 3,
+      "kb": 175
+    },
+    "videos": []
+  },
+  "electricity": {
+    "notes": {
+      "file": "physics-electricity-study-notes.pdf",
+      "pages": 3,
+      "kb": 168
+    },
+    "videos": []
+  },
+  "modern": {
+    "notes": {
+      "file": "physics-modern-study-notes.pdf",
+      "pages": 3,
+      "kb": 193
+    },
+    "videos": []
+  },
+  "grammar": {
+    "notes": {
+      "file": "english-grammar-study-notes.pdf",
+      "pages": 3,
+      "kb": 153
+    },
+    "videos": []
+  },
+  "tenses": {
+    "notes": {
+      "file": "english-tenses-study-notes.pdf",
+      "pages": 3,
+      "kb": 157
+    },
+    "videos": []
+  },
+  "prepositions": {
+    "notes": {
+      "file": "english-prepositions-study-notes.pdf",
+      "pages": 3,
+      "kb": 151
+    },
+    "videos": []
+  },
+  "vocabulary": {
+    "notes": {
+      "file": "english-vocabulary-study-notes.pdf",
+      "pages": 2,
+      "kb": 136
+    },
+    "videos": []
+  },
+  "reading": {
+    "notes": {
+      "file": "english-reading-study-notes.pdf",
+      "pages": 3,
+      "kb": 137
+    },
+    "videos": []
+  }
+}
