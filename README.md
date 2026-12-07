@@ -40,7 +40,7 @@ Redeploy after changing variables. Locally, use `vercel dev` (the plain `npm run
 ## Study notes and videos (More resources)
 After a quiz, the results page shows a "More resources" section for that topic.
 - The study-notes PDFs are in `public/notes/`. Replace a file with the same name to update it.
-- YouTube videos are listed per topic in `src/data/resources.json`, in the `videos` list: `{ "title": "...", "channel": "...", "url": "https://www.youtube.com/watch?v=..." }`. Only youtube.com and youtu.be links are shown.
+- YouTube videos are listed per topic in `src/data/resources.json`, in the `videos` list: `{ "title": "...", "channel": "...", "kind": "video" | "playlist" | "search", "url": "https://www.youtube.com/..." }`. Only youtube.com and youtu.be links are shown.
 
 ## Adding questions
 Add objects to `questions` in `src/data/bank.json`:

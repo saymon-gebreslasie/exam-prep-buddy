@@ -5,7 +5,14 @@
       "pages": 3,
       "kb": 180
     },
-    "videos": []
+    "videos": [
+      {
+        "title": "Algebra lessons",
+        "channel": "The Organic Chemistry Tutor",
+        "kind": "search",
+        "url": "https://www.youtube.com/results?search_query=organic+chemistry+tutor+algebra&sp=EgIQAw%3D%3D"
+      }
+    ]
   },
   "functions": {
     "notes": {
@@ -13,7 +20,14 @@
       "pages": 3,
       "kb": 191
     },
-    "videos": []
+    "videos": [
+      {
+        "title": "Precalculus: functions",
+        "channel": "The Organic Chemistry Tutor",
+        "kind": "search",
+        "url": "https://www.youtube.com/results?search_query=organic+chemistry+tutor+precalculus+functions&sp=EgIQAw%3D%3D"
+      }
+    ]
   },
   "trig": {
     "notes": {
@@ -21,7 +35,14 @@
       "pages": 3,
       "kb": 181
     },
-    "videos": []
+    "videos": [
+      {
+        "title": "Mr. Whitt's Trigonometry playlist",
+        "channel": "Fort Bend Tutoring",
+        "kind": "playlist",
+        "url": "https://www.youtube.com/playlist?list=PLA97277E736FFDB97"
+      }
+    ]
   },
   "calculus": {
     "notes": {
@@ -29,7 +50,14 @@
       "pages": 3,
       "kb": 179
     },
-    "videos": []
+    "videos": [
+      {
+        "title": "Calculus lessons",
+        "channel": "The Organic Chemistry Tutor",
+        "kind": "search",
+        "url": "https://www.youtube.com/results?search_query=organic+chemistry+tutor+calculus&sp=EgIQAw%3D%3D"
+      }
+    ]
   },
   "prob": {
     "notes": {
@@ -37,7 +65,14 @@
       "pages": 3,
       "kb": 190
     },
-    "videos": []
+    "videos": [
+      {
+        "title": "Statistics and probability",
+        "channel": "Khan Academy",
+        "kind": "search",
+        "url": "https://www.youtube.com/results?search_query=khan+academy+statistics+and+probability&sp=EgIQAw%3D%3D"
+      }
+    ]
   },
   "mechanics": {
     "notes": {
@@ -45,7 +80,14 @@
       "pages": 3,
       "kb": 217
     },
-    "videos": []
+    "videos": [
+      {
+        "title": "Work, energy and power",
+        "channel": "The Organic Chemistry Tutor",
+        "kind": "search",
+        "url": "https://www.youtube.com/results?search_query=organic+chemistry+tutor+work+energy+power+physics&sp=EgIQAw%3D%3D"
+      }
+    ]
   },
   "energy": {
     "notes": {
@@ -53,7 +95,14 @@
       "pages": 3,
       "kb": 179
     },
-    "videos": []
+    "videos": [
+      {
+        "title": "Work, energy and power",
+        "channel": "The Organic Chemistry Tutor",
+        "kind": "search",
+        "url": "https://www.youtube.com/results?search_query=organic+chemistry+tutor+work+energy+power+physics&sp=EgIQAw%3D%3D"
+      }
+    ]
   },
   "waves": {
     "notes": {
@@ -61,7 +110,13 @@
       "pages": 3,
       "kb": 175
     },
-    "videos": []
+    "videos": [
+      {
+        "title": "Waves and sound",
+        "kind": "search",
+        "url": "https://www.youtube.com/results?search_query=waves+and+sound+physics&sp=EgIQAw%3D%3D"
+      }
+    ]
   },
   "electricity": {
     "notes": {
@@ -69,7 +124,14 @@
       "pages": 3,
       "kb": 168
     },
-    "videos": []
+    "videos": [
+      {
+        "title": "Electricity and magnetism",
+        "channel": "The Organic Chemistry Tutor",
+        "kind": "search",
+        "url": "https://www.youtube.com/results?search_query=organic+chemistry+tutor+electricity+magnetism&sp=EgIQAw%3D%3D"
+      }
+    ]
   },
   "modern": {
     "notes": {
@@ -77,7 +139,13 @@
       "pages": 3,
       "kb": 193
     },
-    "videos": []
+    "videos": [
+      {
+        "title": "Modern physics for high school",
+        "kind": "search",
+        "url": "https://www.youtube.com/results?search_query=modern+physics+high+school&sp=EgIQAw%3D%3D"
+      }
+    ]
   },
   "grammar": {
     "notes": {
@@ -85,7 +153,13 @@
       "pages": 3,
       "kb": 153
     },
-    "videos": []
+    "videos": [
+      {
+        "title": "English grammar full courses",
+        "kind": "search",
+        "url": "https://www.youtube.com/results?search_query=english+grammar+full+course&sp=EgIQAw%3D%3D"
+      }
+    ]
   },
   "tenses": {
     "notes": {
@@ -93,7 +167,13 @@
       "pages": 3,
       "kb": 157
     },
-    "videos": []
+    "videos": [
+      {
+        "title": "English tenses lessons",
+        "kind": "search",
+        "url": "https://www.youtube.com/results?search_query=english+tenses+lessons&sp=EgIQAw%3D%3D"
+      }
+    ]
   },
   "prepositions": {
     "notes": {
@@ -101,7 +181,13 @@
       "pages": 3,
       "kb": 151
     },
-    "videos": []
+    "videos": [
+      {
+        "title": "Prepositions and articles",
+        "kind": "search",
+        "url": "https://www.youtube.com/results?search_query=prepositions+and+articles+english+grammar&sp=EgIQAw%3D%3D"
+      }
+    ]
   },
   "vocabulary": {
     "notes": {
@@ -109,7 +195,13 @@
       "pages": 2,
       "kb": 136
     },
-    "videos": []
+    "videos": [
+      {
+        "title": "English vocabulary builders",
+        "kind": "search",
+        "url": "https://www.youtube.com/results?search_query=english+vocabulary+builder&sp=EgIQAw%3D%3D"
+      }
+    ]
   },
   "reading": {
     "notes": {
@@ -117,6 +209,12 @@
       "pages": 3,
       "kb": 137
     },
-    "videos": []
+    "videos": [
+      {
+        "title": "Reading comprehension lessons",
+        "kind": "search",
+        "url": "https://www.youtube.com/results?search_query=english+reading+comprehension+lessons&sp=EgIQAw%3D%3D"
+      }
+    ]
   }
 }

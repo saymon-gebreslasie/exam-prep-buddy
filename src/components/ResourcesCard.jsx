@@ -9,6 +9,7 @@ const isYouTube = url => {
   } catch { return false }
 }
 
+const KIND_LABEL = { video: 'Watch on YouTube', playlist: 'Playlist on YouTube', search: 'Browse playlists on YouTube' }
 const buttonBase = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 text-sm font-bold no-underline transition'
 
 /** Shown after a quiz: the topic's study-notes PDF and any YouTube videos listed in src/data/resources.json. */
@@ -58,7 +59,8 @@ export default function ResourcesCard({ topicId, topicName }) {
                     <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-[var(--no)] text-white"><Play className="size-4 fill-current" /></span>
                     <span className="min-w-0 flex-1">
                       <strong className="block leading-snug group-hover:underline">{v.title}</strong>
-                      <span className="text-sm text-[var(--mute)]">{v.channel ? `${v.channel}, on YouTube` : 'Watch on YouTube'}</span>
+                      {v.channel && <span className="block text-sm font-semibold text-[var(--mute)]">{v.channel}</span>}
+                      <span className="block text-sm text-[var(--mute)]">{KIND_LABEL[v.kind] || KIND_LABEL.video}</span>
                     </span>
                     <ExternalLink aria-hidden="true" className="size-4 shrink-0 text-[var(--mute)]" />
                     <span className="sr-only"> (opens in a new tab)</span>
